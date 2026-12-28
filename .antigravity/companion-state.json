@@ -1,0 +1,98 @@
+{
+  "syncVersion": 1,
+  "activeStepId": "1.3",
+  "completedStepIds": [
+    "1.1",
+    "1.2"
+  ],
+  "unlockedFeatures": [
+    "Orchestrator",
+    "Git & GitHub",
+    "GEMINI.md",
+    "Security Rules Audit",
+    "Live Sync"
+  ],
+  "chatStatus": "Dual-Repo Workspace Ready — Ready for Step 1.3",
+  "chatSummary": "Set up your clean public workspace plus a separate private repo for presenter-only notes and Director's Cut planning. Steps 2.1, 4.1 & 5.1 now include the Co-Presenter Portal & Surprise Finale plan—ready for Step 1.3!",
+  "learningModeNote": "Workspace Adapted: Dual-repo setup (public + private vault) active for Co-Presenter Portal & Surprise Finale — ready for Step 1.3!",
+  "lastModelUsed": "Orchestrator (Neon + Helium)",
+  "lastCommandUsed": "Dual-Repo Setup",
+  "repoUrl": "https://github.com/brianfrey7/omea-vibe-coding-masterclass",
+  "latestCommitSha": "7341f215b80b168276d530015a70b1c7152cf188",
+  "latestCommitMessage": "Document public/private workspace hygiene in GEMINI.md",
+  "filesTouched": [
+    "GEMINI.md",
+    "README.md",
+    "scripts/push-sync.mjs",
+    "companion/server.js",
+    "companion/firestore.rules",
+    "companion/src/App.tsx",
+    "companion/src/data/syllabus.ts"
+  ],
+  "customSteps": [],
+  "stepOverrides": {
+    "2.1": {
+      "subtitle": "One-question-at-a-time scoping for the OMEA deck, Co-Presenter Portal & Surprise Finale",
+      "copyPrompt": "/grill-me Help me describe exactly what my OMEA Professional Development Conference presentation on Vibe Coding, the live Co-Presenter Portal, and the private Director's Cut / Surprise Finale should be. Ask me ONE question at a time covering: session length, audience comfort level, reveal pacing, co-presenter collaboration experience, visual style, and the Monday-morning educator takeaway."
+    },
+    "4.1": {
+      "subtitle": "Named workers + @verifier building music-ed visuals & Director's Cut diagrams",
+      "copyPrompt": "/swarm Create a feature branch feat/omea-visuals and collaborate in parallel on my OMEA presentation: @narrative drafts slide copy, speaker notes, and Surprise Finale pacing aligned to @rules:omea-educator-voice; @visuals builds crisp 100% offline SVG & interactive diagrams (including a nested flowchart for the Director's Cut layer); @verifier checks every file for zero external URLs, high contrast, and @rules:projector-readability compliance. Report back before merging."
+    },
+    "5.1": {
+      "copyPrompt": "Act as an experienced music-education conference reviewer who has never seen this repo. Review @presentation/ and give me an honest, constructive critique of: (1) pacing and cognitive load for music teachers new to coding, (2) whether the Surprise Finale enhances the talk cleanly without overshadowing practical Monday-morning takeaways, (3) weak transitions between slides and demos, and (4) the top 3 improvements that make attendees leave excited to try it."
+    }
+  },
+  "events": [
+    {
+      "id": "init-opsec-dual-repo",
+      "stepId": "1.3",
+      "title": "Dual-Repo OPSEC & Co-Presenter Portal Architecture Locked",
+      "detail": "Created a separate private workspace for presenter-only notes and Director's Cut drafts, kept this public repo completely spoiler-free, and adapted Steps 2.1, 4.1 & 5.1 for the Co-Presenter Portal and Surprise Finale.",
+      "modelUsed": "Orchestrator (Neon + Helium)",
+      "featureTag": "Fluid Adaptation",
+      "kind": "pivot",
+      "commitSha": "f5bc39a",
+      "files": [
+        "GEMINI.md",
+        "scripts/push-sync.mjs"
+      ],
+      "timestamp": "2026-12-28T03:17:10Z"
+    },
+    {
+      "id": "init-step-1-2",
+      "stepId": "1.2",
+      "title": "Completed Step 1.2: Deployed Live Tablet Companion & Audited Rules",
+      "detail": "Provisioned dedicated Firestore Enterprise DB (omea-vibe-companion-db in us-east1), audited companion/firestore.rules to 4/5 with firebase-rules-auditor, released the ruleset, and deployed omea-vibe-companion to Cloud Run with zero-secret ETag sync.",
+      "modelUsed": "Orchestrator (Neon + Helium)",
+      "featureTag": "Live Sync",
+      "kind": "main",
+      "commitSha": "8671fb7",
+      "files": [
+        "companion/server.js",
+        "companion/firestore.rules",
+        "companion/src/App.tsx",
+        "companion/src/data/syllabus.ts"
+      ],
+      "timestamp": "2026-12-28T02:38:11Z"
+    },
+    {
+      "id": "init-step-1-1",
+      "stepId": "1.1",
+      "title": "Completed Step 1.1: Project, GitHub Repo & GEMINI.md Baseline",
+      "detail": "Created Antigravity project 'OMEA Vibe Coding Masterclass', initialized public GitHub repo brianfrey7/omea-vibe-coding-masterclass, authored always-on GEMINI.md rules, and built scripts/push-sync.mjs for isolated orphan-branch live syncing.",
+      "modelUsed": "Orchestrator (Neon + Helium)",
+      "featureTag": "Git & GitHub",
+      "kind": "main",
+      "commitSha": "8671fb7",
+      "files": [
+        "GEMINI.md",
+        "README.md",
+        ".gitignore",
+        "scripts/push-sync.mjs"
+      ],
+      "timestamp": "2026-12-28T02:31:22Z"
+    }
+  ],
+  "updatedAt": "2026-12-28T03:17:45.586Z"
+}
