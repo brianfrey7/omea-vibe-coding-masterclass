@@ -55,3 +55,9 @@ node scripts/push-sync.mjs \
     --project="encoded-hold-qsc93" --billing-project="encoded-hold-qsc93" --quiet
   ```
   Save the JSON to `companion/firebase-applet-config.json` and add `"firestoreDatabaseId": "omea-vibe-companion-db"`.
+
+## 7. Public / Private Workspace Hygiene
+- This repository (`brianfrey7/omea-vibe-coding-masterclass`) stays **public** and spoiler-free so the Live Tablet Companion can sync with zero secrets.
+- Private presenter notes, co-presenter staging drafts, Director's Cut assets, and unshared media live in a separate **private** workspace and must never be committed to `main` or `companion-sync`.
+- In public commit messages and `companion-sync` updates, use neutral labels such as `"Co-Presenter Portal"`, `"Director's Cut"`, and `"Surprise Finale"`.
+
