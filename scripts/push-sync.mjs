@@ -155,7 +155,10 @@ function prepareWorktree() {
   );
 
   if (remoteRef) {
-    git(['fetch', 'origin', SYNC_BRANCH], REPO_ROOT);
+    git(
+      ['fetch', 'origin', `+refs/heads/${SYNC_BRANCH}:refs/remotes/origin/${SYNC_BRANCH}`],
+      REPO_ROOT
+    );
     git(
       ['worktree', 'add', '-B', SYNC_BRANCH, WORKTREE_DIR, `origin/${SYNC_BRANCH}`],
       REPO_ROOT
