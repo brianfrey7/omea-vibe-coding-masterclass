@@ -1,0 +1,210 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: sessionState
+// Document ID: 'current' (singleton written exclusively by server.js via firebase-admin)
+// Fields:
+//   - syncVersion: number (required) - monotonically increasing sync version
+//   - activeStepId: string (required, max 64) - active syllabus or branch step ID
+//   - completedStepIds: list<string> (required, max 80, each max 64) - completed step IDs
+//   - unlockedFeatures: list<string> (required, max 60, each max 80) - unlocked feature badges
+//   - chatStatus: string (required, max 240) - live chat status headline
+//   - chatSummary: string (optional, max 2000) - plain-English progress summary
+//   - learningModeNote: string (optional, max 500) - active branch/detour banner
+//   - lastModelUsed: string (optional, max 120) - model/effort from last synced turn
+//   - lastCommandUsed: string (optional, max 120) - command/action from last synced turn
+//   - repoUrl: string (optional, max 300) - GitHub repository URL
+//   - latestCommitSha: string (optional, max 64) - latest main branch commit SHA
+//   - latestCommitMessage: string (optional, max 500) - latest main branch commit message
+//   - filesTouched: list<string> (optional, max 40, each max 260) - touched files
+//   - customSteps: list<map> (optional, max 30) - dynamic branch/side-quest steps
+//   - stepOverrides: map (optional, max 40 keys) - live per-step text/prompt overrides
+//   - etag: string (optional, max 200) - GitHub API ETag for 304 polling
+//   - updatedAt: string (optional, max 64) - ISO timestamp from companion-state.json
+//   - lastSyncedAt: timestamp (optional) - Firestore server timestamp written on sync
+//
+// Collection: activityEvents
+// Document ID: {eventId} (sanitized [a-zA-Z0-9._-], max 128; written by server.js via firebase-admin)
+// Fields:
+//   - id: string (required, max 128, matches ^[a-zA-Z0-9._-]+$) - event identifier
+//   - stepId: string (required, max 64) - related syllabus or branch step ID
+//   - title: string (required, max 240) - event title
+//   - detail: string (optional, max 2000) - event description
+//   - modelUsed: string (optional, max 120) - model used for the event
+//   - featureTag: string (optional, max 80) - workflow/feature label
+//   - kind: string (optional, 'main' | 'branch' | 'pivot') - event classification
+//   - commitSha: string (optional, max 64) - associated commit SHA
+//   - files: list<string> (optional, max 30, each max 260) - files changed
+//   - timestamp: timestamp (required) - Firestore timestamp for ordering (desc)
+//   - isoTimestamp: string (optional, max 64) - ISO timestamp string
+//
+// Collection: stepNotes
+// Document ID: {uid}__{stepId} (client-created, scoped to owner UID + stepId)
+// Fields:
+//   - ownerId: string (required, immutable, 1..128, equals request.auth.uid) - owning user UID
+//   - stepId: string (required, immutable, 1..64, matches ^[a-zA-Z0-9._-]+$) - step ID
+//   - content: string (required, 0..10000) - personal reflection note text
+//   - updatedAt: timestamp (required) - Firestore timestamp written on save
+//
+// Collection: userPreferences
+// Document ID: {userId} (Firebase Auth UID)
+// Fields:
+//   - ownerId: string (required, immutable, 1..128, equals userId) - owning user UID
+//   - theme: string (required, 'dark' | 'paper') - UI display theme
+//   - autoFollow: bool (required) - whether walkthrough follows activeStepId
+//   - manualCompletedStepIds: list (required, max 80, unique elements) - manually checked steps
+//     Note: Firestore CEL cannot iterate/validate every element of an arbitrary 80-item list
+//     within the 1,000-expression evaluation cap; element uniqueness is enforced via toSet().
+//   - updatedAt: timestamp (required) - Firestore timestamp written on save
+//
+// ===============================================================
+// Access Matrix
+// ===============================================================
+//
+// | Collection                 | Unauth | Signed-In Non-Admin | Verified Admin (brianfrey7@gmail.com) |
+// |----------------------------|--------|---------------------|---------------------------------------|
+// | sessionState/current       | Deny   | Deny                | get only (writes via Admin SDK)       |
+// | sessionState/{other}       | Deny   | Deny                | Deny                                  |
+// | activityEvents/{eventId}   | Deny   | Deny                | get, list (writes via Admin SDK)      |
+// | stepNotes/{noteId}         | Deny   | Owner CRUD + list*  | Owner CRUD + list*                    |
+// | userPreferences/{userId}   | Deny   | Owner get/C/U/D**   | Owner get/C/U/D**                     |
+// | /{document=**} (fallback)  | Deny   | Deny                | Deny                                  |
+//
+// *  stepNotes list queries must filter with where('ownerId', '==', request.auth.uid).
+//    Create enforces ownerId == request.auth.uid and noteId == uid + '__' + stepId.
+//    Update enforces ownerId and stepId immutability plus full schema validation.
+// ** userPreferences list is explicitly denied for all clients.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the caller is authenticated with Firebase Auth
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the caller's UID matches the path userId
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the caller is the verified workspace administrator
+    function isAdmin() {
+      return isAuthenticated() &&
+        'email' in request.auth.token &&
+        'email_verified' in request.auth.token &&
+        request.auth.token.email == 'brianfrey7@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    // Verify document data contains all required keys and no extraneous keys
+    function hasExactFields(data, fields) {
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields);
+    }
+
+    // Ensure specified fields were not added, removed, or changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate syllabus or branch step ID format (literal '.' and trailing '-')
+    function isValidStepId(stepId) {
+      return stepId is string &&
+        stepId.size() >= 1 &&
+        stepId.size() <= 64 &&
+        stepId.matches('^[a-zA-Z0-9._-]+$');
+    }
+
+    // ===============================================================
+    // Domain Validators (invoked on both create and update)
+    // ===============================================================
+
+    function isValidStepNote(data) {
+      return hasExactFields(data, ['ownerId', 'stepId', 'content', 'updatedAt']) &&
+        data.ownerId is string &&
+        data.ownerId.size() > 0 &&
+        data.ownerId.size() <= 128 &&
+        isValidStepId(data.stepId) &&
+        data.content is string &&
+        data.content.size() <= 10000 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPreferences(data) {
+      return hasExactFields(data, [
+        'ownerId',
+        'theme',
+        'autoFollow',
+        'manualCompletedStepIds',
+        'updatedAt'
+      ]) &&
+        data.ownerId is string &&
+        data.ownerId.size() > 0 &&
+        data.ownerId.size() <= 128 &&
+        data.theme is string &&
+        data.theme in ['dark', 'paper'] &&
+        data.autoFollow is bool &&
+        data.manualCompletedStepIds is list &&
+        data.manualCompletedStepIds.size() <= 80 &&
+        data.manualCompletedStepIds.toSet().size() == data.manualCompletedStepIds.size() &&
+        data.updatedAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Singleton live sync state ('current'), written exclusively by server.js via firebase-admin
+    match /sessionState/{docId} {
+      allow get: if isAdmin() && docId == 'current';
+      allow list, create, update, delete: if false;
+    }
+
+    // Live sync activity feed, written exclusively by server.js via firebase-admin
+    match /activityEvents/{eventId} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Private per-user step notes keyed as {uid}__{stepId}
+    // Client list queries must include where('ownerId', '==', request.auth.uid)
+    match /stepNotes/{noteId} {
+      allow get, list, delete: if isAuthenticated() &&
+        resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated() &&
+        isValidStepNote(request.resource.data) &&
+        request.resource.data.ownerId == request.auth.uid &&
+        noteId == request.auth.uid + '__' + request.resource.data.stepId;
+      allow update: if isAuthenticated() &&
+        resource.data.ownerId == request.auth.uid &&
+        isValidStepNote(request.resource.data) &&
+        areImmutableFieldsUnchanged(['ownerId', 'stepId']);
+    }
+
+    // Private per-user display and progress preferences keyed by Auth UID
+    match /userPreferences/{userId} {
+      allow get, delete: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) &&
+        isValidUserPreferences(request.resource.data) &&
+        request.resource.data.ownerId == userId;
+      allow update: if isOwner(userId) &&
+        isValidUserPreferences(request.resource.data) &&
+        areImmutableFieldsUnchanged(['ownerId']);
+    }
+
+    // Default deny fallback for all other paths and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "entities": {
+    "SessionState": {
+      "title": "SessionState",
+      "description": "Server-written live synchronization state mirrored from the companion-sync orphan branch.",
+      "type": "object",
+      "properties": {
+        "syncVersion": { "type": "number", "description": "Monotonically increasing sync version" },
+        "activeStepId": { "type": "string", "maxLength": 64, "description": "Active syllabus or branch step ID" },
+        "completedStepIds": { "type": "array", "description": "Completed step IDs pushed from Chromebook/Unraid" },
+        "unlockedFeatures": { "type": "array", "description": "Unlocked Antigravity feature badges" },
+        "chatStatus": { "type": "string", "maxLength": 240, "description": "Short live chat status headline" },
+        "chatSummary": { "type": "string", "maxLength": 2000, "description": "Plain-English summary of latest progress" },
+        "learningModeNote": { "type": "string", "maxLength": 500, "description": "Optional active branch/detour banner" },
+        "lastModelUsed": { "type": "string", "maxLength": 120, "description": "Model/effort used in last synced turn" },
+        "lastCommandUsed": { "type": "string", "maxLength": 120, "description": "Command/action used in last synced turn" },
+        "repoUrl": { "type": "string", "maxLength": 300, "description": "GitHub repository URL" },
+        "latestCommitSha": { "type": "string", "maxLength": 64, "description": "Latest main branch commit SHA" },
+        "latestCommitMessage": { "type": "string", "maxLength": 500, "description": "Latest main branch commit message" },
+        "filesTouched": { "type": "array", "description": "Files touched in latest synced update" },
+        "customSteps": { "type": "array", "description": "Fluid Branch/Side-Quest steps added dynamically during learning" },
+        "stepOverrides": { "type": "object", "description": "Live per-step text/prompt adaptations pushed from chat" },
+        "etag": { "type": "string", "maxLength": 200, "description": "GitHub REST API ETag for 304 zero-quota polling" },
+        "updatedAt": { "type": "string", "maxLength": 64, "description": "ISO timestamp from companion-state.json" },
+        "lastSyncedAt": { "type": "string", "description": "Firestore server timestamp written on sync" }
+      },
+      "required": ["syncVersion", "activeStepId", "completedStepIds", "unlockedFeatures", "chatStatus"]
+    },
+    "ActivityEvent": {
+      "title": "ActivityEvent",
+      "description": "Server-written chronological activity event mirrored from companion-sync.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9._-]+$" },
+        "stepId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9._-]+$" },
+        "title": { "type": "string", "maxLength": 240 },
+        "detail": { "type": "string", "maxLength": 2000 },
+        "modelUsed": { "type": "string", "maxLength": 120 },
+        "featureTag": { "type": "string", "maxLength": 80 },
+        "kind": { "type": "string", "maxLength": 24 },
+        "commitSha": { "type": "string", "maxLength": 64 },
+        "files": { "type": "array" },
+        "timestamp": { "type": "string", "description": "Firestore timestamp converted from ISO string" },
+        "isoTimestamp": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "stepId", "title", "timestamp"]
+    },
+    "StepNote": {
+      "title": "StepNote",
+      "description": "Owner-scoped personal reflection note attached to a syllabus or branch step.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "stepId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9._-]+$" },
+        "content": { "type": "string", "maxLength": 10000 },
+        "updatedAt": { "type": "string", "description": "Firestore timestamp" }
+      },
+      "required": ["ownerId", "stepId", "content", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Owner-scoped display theme, auto-follow toggle, and manually checked step IDs.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "theme": { "type": "string", "description": "dark or paper" },
+        "autoFollow": { "type": "boolean" },
+        "manualCompletedStepIds": { "type": "array" },
+        "updatedAt": { "type": "string", "description": "Firestore timestamp" }
+      },
+      "required": ["ownerId", "theme", "autoFollow", "manualCompletedStepIds", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/sessionState/{docId}": {
+      "schema": "SessionState",
+      "description": "Singleton doc 'current' written exclusively by server.js via firebase-admin and read by the workspace owner."
+    },
+    "/activityEvents/{eventId}": {
+      "schema": "ActivityEvent",
+      "description": "Synced live activity log entries written exclusively by server.js and read by the workspace owner."
+    },
+    "/stepNotes/{noteId}": {
+      "schema": "StepNote",
+      "description": "Private per-step notes keyed as {uid}__{stepId}, readable and writable only by the owning user."
+    },
+    "/userPreferences/{userId}": {
+      "schema": "UserPreferences",
+      "description": "Private tablet preferences keyed by Firebase Auth UID."
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "apiKey": "YOUR_FIREBASE_WEB_API_KEY",
+  "appId": "1:000000000000:web:example",
+  "authDomain": "YOUR_PROJECT_ID.firebaseapp.com",
+  "messagingSenderId": "000000000000",
+  "projectId": "YOUR_PROJECT_ID",
+  "storageBucket": "YOUR_PROJECT_ID.firebasestorage.app",
+  "firestoreDatabaseId": "omea-vibe-companion-db"
+}
