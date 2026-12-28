@@ -1,5 +1,5 @@
 {
-  "syncVersion": 1,
+  "syncVersion": 2,
   "activeStepId": "1.3",
   "completedStepIds": [
     "1.1",
@@ -12,24 +12,42 @@
     "Security Rules Audit",
     "Live Sync"
   ],
-  "chatStatus": "Dual-Repo Workspace Ready — Ready for Step 1.3",
-  "chatSummary": "Set up your clean public workspace plus a separate private repo for presenter-only notes and Director's Cut planning. Steps 2.1, 4.1 & 5.1 now include the Co-Presenter Portal & Surprise Finale plan—ready for Step 1.3!",
-  "learningModeNote": "Workspace Adapted: Dual-repo setup (public + private vault) active for Co-Presenter Portal & Surprise Finale — ready for Step 1.3!",
+  "chatStatus": "Added Branch 4a (80/20 Finale Scripts) — Ready for Step 1.3",
+  "chatSummary": "Saved your 80/20 Education-First Script Blueprint in the private vault and added live Branch step 4a under Module 4 on your tablet. Every creative beat stays under 60 seconds and directly teaches a Vibe Coding skill!",
+  "learningModeNote": "Fluid Syllabus Active: New Branch step 4a added under Module 4 (80/20 Education-First Finale Scripts) — still ready for Step 1.3!",
   "lastModelUsed": "Orchestrator (Neon + Helium)",
-  "lastCommandUsed": "Dual-Repo Setup",
+  "lastCommandUsed": "Add Branch Step",
   "repoUrl": "https://github.com/brianfrey7/omea-vibe-coding-masterclass",
   "latestCommitSha": "7341f215b80b168276d530015a70b1c7152cf188",
   "latestCommitMessage": "Document public/private workspace hygiene in GEMINI.md",
   "filesTouched": [
-    "GEMINI.md",
-    "README.md",
-    "scripts/push-sync.mjs",
-    "companion/server.js",
-    "companion/firestore.rules",
-    "companion/src/App.tsx",
-    "companion/src/data/syllabus.ts"
+    "docs/SCRIPT-BLUEPRINT.md (private vault)"
   ],
-  "customSteps": [],
+  "customSteps": [
+    {
+      "id": "branch-4a",
+      "moduleId": "mod-4",
+      "parentStepId": "4.1",
+      "title": "Script the 80/20 Education-First Finale Clips",
+      "subtitle": "Draft tight 30–60s Surprise Finale scripts in your private vault where every beat teaches a Vibe Coding skill",
+      "recommendedModel": "Gemini Neon · High",
+      "modelFamily": "neon",
+      "features": [
+        "Fluid Branching",
+        "Private Vault Workflow",
+        "Educator Pacing"
+      ],
+      "chromebookSteps": [
+        "Switch the Chromebook model picker to Gemini Neon · High for tight narrative and comedic pacing.",
+        "Work inside your separate private vault repo so scripts and media notes stay completely isolated from this public repo.",
+        "Apply the 80/20 Education-First Guardrail: cap clips at 30–60 seconds each and pair every beat with an immediate educational lesson slide."
+      ],
+      "copyPrompt": "Working inside my separate private vault repo, use docs/SCRIPT-BLUEPRINT.md and @rules:omea-educator-voice to draft tight dialogue for our Surprise Finale video clips. Enforce the 80/20 rule (80% pure music-ed teaching, 20% tight 30–60s creative clips), map every beat straight to a bold Vibe Coding takeaway slide, and verify zero spoilers touch the public repo.",
+      "why": "Keeping creative surprises tightly bounded and anchored to concrete coding concepts turns a laugh into a sticky mental model without stealing valuable teaching time.",
+      "aiStudioBridge": "Antigravity lets you coordinate across a public repo and a separate private vault simultaneously—each with its own GEMINI.md rules—something single-tab AI Studio apps cannot do.",
+      "unraidBridge": "Drafted scripts stay in your private vault on Unraid, while rendered offline MP4 clips sit safely inside gitignored media/ ready for the USB Conference Kit."
+    }
+  ],
   "stepOverrides": {
     "2.1": {
       "subtitle": "One-question-at-a-time scoping for the OMEA deck, Co-Presenter Portal & Surprise Finale",
@@ -44,6 +62,20 @@
     }
   },
   "events": [
+    {
+      "id": "evt-1798428297684-s2nk",
+      "stepId": "1.3",
+      "title": "Added Live Branch Step 4a: 80/20 Education-First Finale Scripts",
+      "detail": "Added a dedicated Module 4 branch step for drafting tight 30–60s Surprise Finale scripts in the private vault so every creative moment reinforces practical Vibe Coding lessons.",
+      "modelUsed": "Orchestrator (Neon + Helium)",
+      "featureTag": "Fluid Branching",
+      "kind": "branch",
+      "commitSha": "7341f215b80b168276d530015a70b1c7152cf188",
+      "files": [
+        "docs/SCRIPT-BLUEPRINT.md (private vault)"
+      ],
+      "timestamp": "2026-12-28T03:24:57.684Z"
+    },
     {
       "id": "init-opsec-dual-repo",
       "stepId": "1.3",
@@ -94,5 +126,5 @@
       "timestamp": "2026-12-28T02:31:22Z"
     }
   ],
-  "updatedAt": "2026-12-28T03:17:45.586Z"
+  "updatedAt": "2026-12-28T03:24:57.684Z"
 }
